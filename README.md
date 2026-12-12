@@ -40,7 +40,6 @@ scripts/
   paraview_render.py  ParaView (pvbatch) renders
 results/           raw outputs, tables/summary.json, scaling/timings.csv
 figures/           all figures used in the report
-report/            LaTeX report
 ```
 
 ## Requirements
@@ -64,7 +63,6 @@ python3 scripts/postprocess.py
 python3 scripts/scaling.py
 python3 scripts/make_tables.py
 xvfb-run -a pvbatch scripts/paraview_render.py
-cd report && pdflatex rapport && pdflatex rapport
 ```
 
 Single runs:
