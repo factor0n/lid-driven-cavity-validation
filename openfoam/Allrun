@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Allrun -- build and run one icoFoam lid-driven cavity case.
+#
+#   ./Allrun RE N [NPROCS] [ENDTIME] [STEPS]
+#
+#   RE       Reynolds number (U_lid = L = 1, nu = 1/RE)
+#   N        cells per direction
+#   NPROCS   MPI ranks (default 1); slab decomposition 1 x NPROCS x 1
+#   ENDTIME  physical end time (default: 30 / 50 / 100 for Re 100 / 400 / 1000)
+#   STEPS    if given, run exactly STEPS time steps (benchmark mode)
+#
+# Time step: Courant number 0.5 based on the lid velocity, dt = 0.5 h.
+# The case is written to runs/Re<RE>_N<N>_np<NPROCS>[_bench]; a run.json with
+# wall-clock data is produced next to the logs.
+# OpenFOAM environment (Debian/Ubuntu package path; override with FOAM_BASHRC)
+set +u; source "${FOAM_BASHRC:-/usr/share/openfoam/etc/bashrc}" >/dev/null 2>&1 || true
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+RE=${1:?Re}; N=${2:?N}; NP=${3:-1}; END=${4:-}; STEPS=${5:-}
+MPIRUN=${MPIRUN:-"mpirun --allow-run-as-root --oversubscribe --bind-to none"}
+
+DT=$(python3 -c "print(0.5/$N)")
+if [[ -z "$END" ]]; then
+  case $RE in 100) END=30 ;; 400) END=50 ;; *) END=100 ;; esac
+fi
+SUFFIX=""
+if [[ -n "$STEPS" ]]; then
+  END=$(python3 -c "print($STEPS*$DT)"); SUFFIX="_bench"
+  WRITEINT=$END
+else
+  WRITEINT=$(python3 -c "print($END/10)")
+fi
+CASE="$HERE/runs/Re${RE}_N${N}_np${NP}${SUFFIX}"
+rm -rf "$CASE"; mkdir -p "$HERE/runs"; cp -r "$HERE/template" "$CASE"; cd "$CASE"
+
+NU=$(python3 -c "print(1.0/$RE)")
+sed -i "s/NCELLS/$N/" system/blockMeshDict
+sed -i "s/ENDTIME/$END/; s/DELTAT/$DT/; s/WRITEINT/$WRITEINT/" system/controlDict
+sed -i "s/NPROCS/$NP/g" system/decomposeParDict
+sed -i "s/NU/$NU/" constant/transportProperties
+
+blockMesh > log.blockMesh 2>&1
+T0=$(date +%s.%N)
+if [[ "$NP" -gt 1 ]]; then
+  decomposePar -force > log.decomposePar 2>&1
+  T0=$(date +%s.%N)
+  $MPIRUN -np "$NP" icoFoam -parallel > log.icoFoam 2>&1
+  T1=$(date +%s.%N)
+  reconstructPar -latestTime > log.reconstructPar 2>&1
+else
+  icoFoam > log.icoFoam 2>&1
+  T1=$(date +%s.%N)
+fi
+NSTEPS=$(grep -c '^Courant Number' log.icoFoam || true)
+LAST=$(foamListTimes -latestTime 2>/dev/null | tail -1)
+python3 - "$RE" "$N" "$NP" "$DT" "$END" "$NSTEPS" "$T0" "$T1" "$LAST" <<'EOF'
+import json, sys
+re_, n, np_, dt, end, steps, t0, t1, last = sys.argv[1:]
+json.dump({"code": "icoFoam", "Re": float(re_), "N": int(n), "mpi": int(np_),
+           "dt": float(dt), "t_final": float(end), "steps": int(steps),
+           "wall_s": float(t1) - float(t0), "latest_time": last},
+          open("run.json", "w"))
+EOF
+echo "done: $CASE ($(python3 -c "print(round($T1-$T0,2))") s, $NSTEPS steps)"

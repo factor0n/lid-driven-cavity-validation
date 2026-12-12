@@ -1,0 +1,219 @@
+{
+ "ncores": 12,
+ "entries": [
+  {
+   "code": "chorin",
+   "N": 256,
+   "P": 1,
+   "t_step": 0.0014299599999999999,
+   "speedup": 1.0,
+   "efficiency": 1.0,
+   "t_poisson": 0.0010453665,
+   "t_comm": 2.7584000000000002e-05,
+   "ns_per_cell_step": 21.819458007812496
+  },
+  {
+   "code": "chorin",
+   "N": 256,
+   "P": 2,
+   "t_step": 0.0007431485,
+   "speedup": 1.9241914637518611,
+   "efficiency": 0.9620957318759306,
+   "t_poisson": 0.000545561,
+   "t_comm": 3.0293e-05,
+   "ns_per_cell_step": 11.339546203613281
+  },
+  {
+   "code": "chorin",
+   "N": 256,
+   "P": 4,
+   "t_step": 0.000391831,
+   "speedup": 3.649430494269213,
+   "efficiency": 0.9123576235673032,
+   "t_poisson": 0.00028820649999999995,
+   "t_comm": 3.1976e-05,
+   "ns_per_cell_step": 5.9788665771484375
+  },
+  {
+   "code": "chorin",
+   "N": 256,
+   "P": 8,
+   "t_step": 0.0005108105,
+   "speedup": 2.7993942959277462,
+   "efficiency": 0.3499242869909683,
+   "t_poisson": 0.0003137835,
+   "t_comm": 0.000186797,
+   "ns_per_cell_step": 7.794349670410155
+  },
+  {
+   "code": "chorin",
+   "N": 512,
+   "P": 1,
+   "t_step": 0.007766334,
+   "speedup": 1.0,
+   "efficiency": 1.0,
+   "t_poisson": 0.005893618,
+   "t_comm": 0.00023476199999999999,
+   "ns_per_cell_step": 29.62621307373047
+  },
+  {
+   "code": "chorin",
+   "N": 512,
+   "P": 2,
+   "t_step": 0.0038089400000000002,
+   "speedup": 2.038975147941422,
+   "efficiency": 1.019487573970711,
+   "t_poisson": 0.002684166,
+   "t_comm": 0.000220514,
+   "ns_per_cell_step": 14.52995300292969
+  },
+  {
+   "code": "chorin",
+   "N": 512,
+   "P": 4,
+   "t_step": 0.002097166,
+   "speedup": 3.7032519123426564,
+   "efficiency": 0.9258129780856641,
+   "t_poisson": 0.001352916,
+   "t_comm": 0.000136906,
+   "ns_per_cell_step": 8.000053405761719
+  },
+  {
+   "code": "chorin",
+   "N": 512,
+   "P": 8,
+   "t_step": 0.002386384,
+   "speedup": 3.2544360002413693,
+   "efficiency": 0.40680450003017116,
+   "t_poisson": 0.0015188159999999999,
+   "t_comm": 0.00017198,
+   "ns_per_cell_step": 9.10333251953125
+  },
+  {
+   "code": "icoFoam",
+   "N": 256,
+   "P": 1,
+   "t_step": 0.1136582088470459,
+   "speedup": 1.0,
+   "efficiency": 1.0,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 1734.2866340186447
+  },
+  {
+   "code": "icoFoam",
+   "N": 256,
+   "P": 2,
+   "t_step": 0.061716177463531495,
+   "speedup": 1.8416274876098297,
+   "efficiency": 0.9208137438049149,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 941.7141336598434
+  },
+  {
+   "code": "icoFoam",
+   "N": 256,
+   "P": 4,
+   "t_step": 0.033878355026245116,
+   "speedup": 3.3548916043590777,
+   "efficiency": 0.8387229010897694,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 516.9426731299609
+  },
+  {
+   "code": "icoFoam",
+   "N": 256,
+   "P": 8,
+   "t_step": 0.04153842568397522,
+   "speedup": 2.736218500714465,
+   "efficiency": 0.34202731258930813,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 633.8260755001102
+  },
+  {
+   "code": "icoFoam",
+   "N": 512,
+   "P": 1,
+   "t_step": 0.8954554736614228,
+   "speedup": 1.0,
+   "efficiency": 1.0,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 3415.8915468651685
+  },
+  {
+   "code": "icoFoam",
+   "N": 512,
+   "P": 2,
+   "t_step": 0.46597782969474794,
+   "speedup": 1.9216696945603966,
+   "efficiency": 0.9608348472801983,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 1777.5643527784268
+  },
+  {
+   "code": "icoFoam",
+   "N": 512,
+   "P": 4,
+   "t_step": 0.25304420590400695,
+   "speedup": 3.538731386725039,
+   "efficiency": 0.8846828466812597,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 965.2870403442648
+  },
+  {
+   "code": "icoFoam",
+   "N": 512,
+   "P": 8,
+   "t_step": 0.25946989059448244,
+   "speedup": 3.4510958925130266,
+   "efficiency": 0.4313869865641283,
+   "t_poisson": null,
+   "t_comm": null,
+   "ns_per_cell_step": 989.7990821627901
+  }
+ ],
+ "hybrid_512": {
+  "P1xT2": 0.007280242,
+  "P2xT1": 0.0037765520000000003
+ },
+ "poisson_ablation": {
+  "cg": {
+   "code": "chorin",
+   "N": 128,
+   "Re": 100,
+   "dt": 0.001220703125,
+   "t_final": 22.080078,
+   "steps": 18088,
+   "residual": 9.976576e-07,
+   "wall_s": 79.206345,
+   "mpi": 2,
+   "omp": 1,
+   "poisson": "cg",
+   "cg_iters_total": 1992002,
+   "t_poisson_s": 78.250643,
+   "t_alltoall_s": 0.0
+  },
+  "dct": {
+   "code": "chorin",
+   "N": 128,
+   "Re": 100,
+   "dt": 0.001220703125,
+   "t_final": 22.070312,
+   "steps": 18080,
+   "residual": 9.994665e-07,
+   "wall_s": 3.108325,
+   "mpi": 2,
+   "omp": 1,
+   "poisson": "dct",
+   "cg_iters_total": 0,
+   "t_poisson_s": 2.146689,
+   "t_alltoall_s": 0.209611
+  }
+ }
+}

@@ -1,0 +1,37 @@
+[21:52:23] chorin   Re=100 N=32
+[21:52:24] chorin   Re=100 N=64
+[21:52:25] chorin   Re=100 N=128
+[21:52:30] chorin   Re=100 N=256
+[21:54:04] chorin   Re=400 N=32
+[21:54:05] chorin   Re=400 N=64
+[21:54:08] chorin   Re=400 N=128
+[21:54:24] chorin   Re=400 N=256
+[21:55:16] chorin   Re=1000 N=32
+[21:55:19] chorin   Re=1000 N=64
+[21:55:24] chorin   Re=1000 N=128
+[21:55:44] chorin   Re=1000 N=256
+[21:57:02] icoFoam  Re=100 N=32
+done: /home/claude/cavity-validation/openfoam/runs/Re100_N32_np2 (4.4 s, 1920 steps)
+[21:57:07] icoFoam  Re=400 N=32
+done: /home/claude/cavity-validation/openfoam/runs/Re400_N32_np2 (5.77 s, 3200 steps)
+[21:57:13] icoFoam  Re=1000 N=32
+done: /home/claude/cavity-validation/openfoam/runs/Re1000_N32_np2 (9.38 s, 6400 steps)
+[21:57:22] icoFoam  Re=100 N=64
+done: /home/claude/cavity-validation/openfoam/runs/Re100_N64_np2 (12.87 s, 3840 steps)
+[21:57:35] icoFoam  Re=400 N=64
+done: /home/claude/cavity-validation/openfoam/runs/Re400_N64_np2 (28.18 s, 6400 steps)
+[21:58:04] icoFoam  Re=1000 N=64
+done: /home/claude/cavity-validation/openfoam/runs/Re1000_N64_np2 (50.86 s, 12800 steps)
+[21:58:55] icoFoam  Re=100 N=128
+done: /home/claude/cavity-validation/openfoam/runs/Re100_N128_np2 (97.17 s, 7680 steps)
+[22:00:33] icoFoam  Re=400 N=128
+done: /home/claude/cavity-validation/openfoam/runs/Re400_N128_np2 (151.24 s, 12800 steps)
+[22:03:05] icoFoam  Re=1000 N=128
+done: /home/claude/cavity-validation/openfoam/runs/Re1000_N128_np2 (246.09 s, 25600 steps)
+[22:07:12] icoFoam  Re=100 N=256
+done: /home/claude/cavity-validation/openfoam/runs/Re100_N256_np2 (1064.04 s, 15360 steps)
+[22:24:59] icoFoam  Re=400 N=256
+done: /home/claude/cavity-validation/openfoam/runs/Re400_N256_np2 (1326.37 s, 25600 steps)
+[22:47:07] icoFoam  Re=1000 N=256
+done: /home/claude/cavity-validation/openfoam/runs/Re1000_N256_np2 (2078.12 s, 51200 steps)
+[23:21:48] campaign 'validation' finished

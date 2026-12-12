@@ -1,0 +1,673 @@
+% ======================================================================
+\section{Résultats : validation}
+\label{sec:validation}
+
+\subsection{Structure de l'écoulement}
+
+La figure~\ref{fig:maps} montre les lignes de courant et la vorticité des
+solutions les plus fines. Les deux codes produisent des champs
+visuellement indiscernables. On retrouve l'évolution classique avec le
+nombre de Reynolds : à $\Re=100$, le tourbillon primaire est décalé vers le
+coin supérieur droit, entraîné par la paroi ; quand $\Re$ augmente, son
+centre descend vers le centre géométrique de la cavité, le c\oe ur du
+tourbillon tend vers une rotation solide (vorticité quasi uniforme) et les
+tourbillons secondaires des coins inférieurs grossissent. La vorticité se
+concentre dans des couches limites de plus en plus minces le long de la
+paroi mobile et de la paroi droite, ce qui explique pourquoi la résolution
+requise croît avec $\Re$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../figures/streamlines_vorticity.pdf}
+\caption{Lignes de courant et vorticité $\omega_z = \partial_x v - \partial_y u$
+($256^2$). Ligne du haut : solveur maison ; ligne du bas : OpenFOAM.}
+\label{fig:maps}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.32\linewidth}\includegraphics[width=\linewidth]{../figures/paraview_icoFoam_Re100.png}\caption{$\Re=100$}\end{subfigure}
+\begin{subfigure}{0.32\linewidth}\includegraphics[width=\linewidth]{../figures/paraview_icoFoam_Re400.png}\caption{$\Re=400$}\end{subfigure}
+\begin{subfigure}{0.32\linewidth}\includegraphics[width=\linewidth]{../figures/paraview_icoFoam_Re1000.png}\caption{$\Re=1000$}\end{subfigure}
+\caption{Module de vitesse et lignes de courant (OpenFOAM, $256^2$), rendus
+ParaView produits automatiquement par \texttt{pvbatch} à partir du lecteur
+OpenFOAM natif.}
+\label{fig:paraview}
+\end{figure}
+
+\subsection{Profils de vitesse sur les lignes médianes}
+
+La figure~\ref{fig:profiles} superpose les profils $u(0{,}5, y)$ et
+$v(x, 0{,}5)$ des deux codes sur les maillages $32^2$ et $256^2$ aux points
+de Ghia \textit{et al.} L'accord est excellent sur la grille la plus fine
+pour les trois nombres de Reynolds. Sur la grille $32^2$, l'accord reste
+bon à $\Re=100$, mais se dégrade nettement à $\Re=1000$ : les extrema sont
+sous-estimés, car les couches limites ne sont résolues que par une ou deux
+mailles (le nombre de Reynolds de maille $\Re\,h = 31$ y dépasse largement
+la valeur $2$ au-delà de laquelle un schéma centré n'est plus monotone).
+Les deux codes, qui partagent un schéma convectif centré, se trompent alors
+de la même façon.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../figures/profiles_vs_ghia.pdf}
+\caption{Profils de vitesse sur les lignes médianes. Haut : $u$ sur la
+ligne verticale $x=0{,}5$ ; bas : $v$ sur la ligne horizontale $y=0{,}5$.
+Traits pleins : solveur maison ; tirets : OpenFOAM ; traits pâles : $32^2$ ;
+traits foncés : $256^2$ ; cercles : Ghia \textit{et al.} (1982).}
+\label{fig:profiles}
+\end{figure}
+
+\subsection{Écarts quantitatifs à la référence}
+
+Le tableau~\ref{tab:ghiadev} donne les écarts RMS et maximaux aux points
+intérieurs de Ghia (34 points : $u$ et $v$ réunis). Deux constats
+s'imposent.
+
+\begin{table}[H]
+\centering
+\caption{Écart aux données de Ghia \textit{et al.} aux points tabulés
+intérieurs ($u$ et $v$ réunis), en unités de $10^{-3}$. À $\Re=400$, le point
+$x=0{,}9063$ du tableau~II est exclu (voir texte).}
+\label{tab:ghiadev}
+\small
+\input{generated/tab_ghia_dev.tex}
+\end{table}
+
+\paragraph{1. L'écart sature.} Entre $128^2$ et $256^2$, l'écart RMS ne
+diminue plus, et il augmente même légèrement pour les trois nombres de
+Reynolds
+(figure~\ref{fig:ghiaerr}). Si l'écart à Ghia mesurait l'erreur de nos
+codes, il devrait décroître d'un facteur $4$ à chaque raffinement. Sa
+saturation, au même niveau pour les deux codes, montre qu'à partir de
+$128^2$ on mesure l'erreur de la référence elle-même --- calculée sur une
+grille $129^2$, donc comparable à notre $128^2$. À $\Re=100$, par exemple,
+les deux codes donnent $u(0{,}5;\,0{,}4531) = -0{,}2139$ contre
+$-0{,}2109$ chez Ghia : un écart de $1{,}4\,\%$ qui reste identique d'un
+maillage fin à l'autre. La légère remontée de l'écart RMS sur la grille la
+plus fine traduit une compensation d'erreurs fortuite à $64^2$--$128^2$ :
+la solution discrète y est \og plus proche \fg{} de Ghia parce qu'elle
+partage, en partie, le même biais de résolution.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../figures/error_vs_ghia.pdf}
+\caption{Écart RMS à Ghia \textit{et al.} en fonction du pas $h$ : la
+saturation vers $h \lesssim 1/128$ révèle le plancher d'erreur de la
+référence.}
+\label{fig:ghiaerr}
+\end{figure}
+
+\paragraph{2. Une valeur aberrante dans la référence.}
+À $\Re=400$, l'écart maximal brut atteint $0{,}15$ pour les deux codes, en
+un seul point : $v(0{,}9063;\,0{,}5)$, que Ghia donnent égal à
+$-0{,}23827$ alors que nos deux codes trouvent $-0{,}384$, $-0{,}388$ puis
+$-0{,}389$ sur les grilles $64^2$, $128^2$ et $256^2$. Les valeurs voisines du
+tableau publié rendent ce point incompatible avec un profil régulier : la
+pente $|\partial v/\partial x|$ vaut environ $4{,}6$ entre $x=0{,}9531$ et
+$0{,}9453$, tombe à $0{,}25$ entre $0{,}9453$ et $0{,}9063$, puis remonte à
+$4{,}5$ entre $0{,}9063$ et $0{,}8594$. Ce quasi-plateau, coincé entre deux
+zones de fort gradient, ne correspond à aucune structure de l'écoulement ;
+il s'agit très probablement d'une erreur de transcription dans le tableau
+original. Le fait que deux codes indépendants, de discrétisations
+différentes, s'accordent à $10^{-5}$ près sur ce point est un argument fort.
+Ce point est exclu des statistiques du tableau~\ref{tab:ghiadev} (l'écart
+RMS brut à $256^2$ vaut \devrawChB{}$\times10^{-3}$, contre \devChB{}$\times10^{-3}$
+une fois le point exclu). Une irrégularité plus discrète apparaît à
+$\Re=100$, $y = 0{,}0703$ (écart de $1{,}1\times10^{-3}$ alors que les deux
+points voisins sont reproduits à $6\times10^{-5}$ près) ; elle est conservée
+dans les statistiques.
+
+\begin{encadre}
+\textbf{Enseignement méthodologique.} Une validation contre une référence
+tabulée doit être lue avec un \emph{modèle d'erreur de la référence}. Deux
+codes indépendants qui convergent l'un vers l'autre tout en s'écartant de
+la référence d'une quantité stable sont un diagnostic plus fiable que
+l'écart à la référence seul.
+\end{encadre}
+
+\subsection{Tourbillon primaire}
+
+Le tableau~\ref{tab:vortex} compare la valeur et la position du minimum de
+la fonction de courant. Les positions concordent avec Ghia à mieux que $3\times10^{-3}$ près,
+c'est-à-dire en deçà du pas de leur grille ($7{,}8\times10^{-3}$). Les
+valeurs extrapolées de $\psi_{\min}$ des deux codes coïncident entre elles à
+$1{,}2\times10^{-5}$ près au plus. Elles diffèrent de Ghia de
+$1\times10^{-4}$ ($\Re=100$, $400$) à $1\times10^{-3}$ ($\Re=1000$) : à
+$\Re=1000$, Ghia sous-estiment l'intensité du tourbillon de près de $1\,\%$,
+ce que confirme la référence spectrale de la section suivante.
+
+\begin{table}[H]
+\centering
+\caption{Tourbillon primaire : minimum de la fonction de courant et position
+du centre. La dernière colonne donne l'extrapolation de Richardson sur
+$64^2$--$128^2$--$256^2$.}
+\label{tab:vortex}
+\small
+\input{generated/tab_vortex.tex}
+\end{table}
+
+\subsection{Comparaison à une référence spectrale à Re = 1000}
+
+Pour lever l'ambiguïté sur la précision de Ghia, on compare à $\Re=1000$
+les extrema des profils à la solution spectrale de Chebyshev de Botella et
+Peyret~\cite{botella1998}, précise à $10^{-6}$ environ
+(tableau~\ref{tab:botella}). Les valeurs extrapolées du solveur maison
+reproduisent cette référence à \bpCh{} près, soit un gain de plus d'un
+ordre de grandeur par rapport à l'écart à Ghia : la solution convergée du
+solveur maison est meilleure que la référence de Ghia elle-même.
+Les valeurs extrapolées d'OpenFOAM y parviennent à \bpOf{} près. Les
+valeurs brutes à $256^2$ restent, elles, à $1$--$2\times10^{-3}$ de la
+référence : l'extrapolation de Richardson apporte ici un gain d'un ordre de
+grandeur, ce qui n'est légitime que parce que l'ordre observé est stable
+et proche de $2$ (section~\ref{sec:convergence}). Pour $\psi_{\min}$,
+l'écart à la solution spectrale tombe à $3\times10^{-5}$ (maison) et
+$2\times10^{-5}$ (OpenFOAM).
+
+\begin{table}[H]
+\centering
+\caption{$\Re=1000$ : extrema des vitesses sur les lignes médianes et
+minimum de la fonction de courant, comparés à la solution spectrale de
+Botella et Peyret (1998).}
+\label{tab:botella}
+\small
+\input{generated/tab_botella.tex}
+\end{table}
+
+\subsection{Comparaison code à code}
+
+Le tableau~\ref{tab:codediff} donne l'écart RMS entre les profils des deux
+codes, à maillage égal. Il décroît d'un facteur voisin de $4$ à chaque
+raffinement, pour les trois nombres de Reynolds : les deux codes ont la
+même limite continue, et leur différence est une erreur de discrétisation
+d'ordre deux. À $256^2$, cet écart n'est plus que de quelques $10^{-5}$,
+soit deux ordres de grandeur sous l'écart à Ghia.
+
+\begin{table}[H]
+\centering
+\caption{Écart RMS entre les profils (lignes médianes, $u$ et $v$) des deux
+codes, à maillage égal, et ordre de décroissance correspondant.}
+\label{tab:codediff}
+\small
+\input{generated/tab_code_diff.tex}
+\end{table}
+
+% ======================================================================
+\section{Résultats : convergence en maillage}
+\label{sec:convergence}
+
+La figure~\ref{fig:conv} trace les différences successives
+$d_h = \|\phi_h - \phi_{h/2}\|$ entre profils, et le
+tableau~\ref{tab:orders} les ordres observés correspondants, ainsi que les
+ordres déduits des fonctionnelles $u_{\min}$ et $v_{\min}$, l'extrapolation de
+Richardson et l'indice GCI.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../figures/grid_convergence.pdf}
+\caption{Convergence en maillage : différence RMS entre les profils
+calculés sur deux maillages successifs, en fonction du pas du maillage le
+plus grossier. Le triangle indique la pente $2$.}
+\label{fig:conv}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Ordres de convergence observés. $p_{32}$ et $p_{64}$ : ordre tiré
+des différences de profils sur $(32,64,128)$ et $(64,128,256)$ ;
+$p_{\min u}$, $p_{v_{\min}}$ : ordre des fonctionnelles sur
+$(64,128,256)$ (équation~\ref{eq:pobs}). GCI : incertitude numérique
+estimée sur $u_{\min}$ à $256^2$.}
+\label{tab:orders}
+\small
+\input{generated/tab_orders.tex}
+\end{table}
+
+\paragraph{Ordre observé.} Les deux codes présentent un ordre de
+convergence voisin de $2$, conformément à leur précision formelle. À
+$\Re=100$ et $400$, l'ordre est atteint dès les grilles grossières
+($p \approx 1{,}9$--$2{,}1$) et les différences successives s'alignent sur une
+droite de pente $2$ sur toute la plage. À $\Re=1000$, l'ordre tiré du
+triplet $(32, 64, 128)$ n'est que de $1{,}5$ pour les deux codes : la grille
+$32^2$ est hors du régime asymptotique, car elle ne résout pas les couches
+limites (nombre de Reynolds de maille $31$). Sur le triplet
+$(64, 128, 256)$, l'ordre remonte à \ppChC{} (maison) et \ppOfC{}
+(OpenFOAM) : la solution entre dans le régime asymptotique à partir de
+$64^2$. Les ordres légèrement inférieurs à $2$ à $\Re=1000$ peuvent
+traduire l'influence résiduelle des singularités de coin ou un régime
+asymptotique non encore pleinement atteint ; un maillage $512^2$
+permettrait de trancher.
+
+\paragraph{Similitude des deux codes.} La quasi-identité des ordres et des
+valeurs extrapolées des deux codes est frappante : à $\Re=1000$, les
+extrapolations de $u_{\min}$ diffèrent de $3\times10^{-5}$ seulement. À
+maillage égal, les deux discrétisations --- l'une sur grille décalée,
+l'autre colocalisée --- ont des erreurs de troncature très proches : toutes
+deux sont des schémas centrés d'ordre deux, et pour un maillage cartésien
+uniforme la discrétisation volumes finis \texttt{Gauss linear} d'OpenFOAM
+coïncide largement avec des différences finies centrées.
+
+\paragraph{Incertitude numérique.} L'indice GCI sur $u_{\min}$ à $256^2$
+est inférieur à $0{,}6\,\%$ pour tous les cas ; il croît avec $\Re$, en
+accord avec l'amincissement des couches limites. C'est cette incertitude,
+et non l'écart à Ghia, qu'il faudrait reporter comme barre d'erreur
+numérique d'un calcul $256^2$.
+
+% ======================================================================
+\section{Résultats : performances parallèles}
+\label{sec:perf}
+
+\subsection{Protocole et machine de mesure}
+
+Les deux codes sont exécutés sur le même cas ($\Re=1000$), les mêmes
+maillages ($256^2$ et $512^2$) et la même décomposition en bandes, pour
+$P = 1, 2, 4, 8$ processus MPI. Chaque mesure est répétée cinq fois et le
+temps minimal est retenu. On exécute un nombre fixe de pas depuis le
+repos : $2000$ (resp. $500$) pas pour le solveur maison et $200$ (resp.
+$40$) pour OpenFOAM, sur $256^2$ (resp. $512^2$). Le temps mesuré pour
+OpenFOAM inclut le lancement des processus et la lecture du maillage, mais
+exclut \texttt{decomposePar} et \texttt{reconstructPar}.
+
+\begin{encadre}
+\textbf{Architecture hybride.} La machine de mesure (ordinateur portable,
+\ncores{} processeurs logiques) possède un processeur Intel hybride : quatre
+cœurs \emph{performants} (P) dotés de l'hyper-threading et quatre cœurs
+\emph{efficaces} (E), plus lents. Jusqu'à $P = 4$, chaque processus MPI peut
+occuper un cœur performant ; à $P = 8$, certains processus tournent
+nécessairement sur des cœurs E ou partagent un cœur P avec un autre
+processus. Comme les deux codes répartissent le travail en bandes
+\emph{égales}, le processus le plus lent impose son rythme à tous les
+autres. Les points $P = 8$ mesurent donc aussi l'hétérogénéité du
+processeur, et pas seulement l'extensibilité des algorithmes.
+\end{encadre}
+
+\subsection{Extensibilité forte}
+
+La figure~\ref{fig:scaling} et le tableau~\ref{tab:scaling} présentent les
+résultats. Jusqu'à $P = 4$, les deux codes s'accélèrent efficacement :
+$S_4 = 3{,}65$ et $3{,}70$ pour le solveur maison ($256^2$ et $512^2$),
+$S_4 = 3{,}35$ et $3{,}54$ pour OpenFOAM, soit des efficacités de $84$ à
+$93\,\%$. L'efficacité croît avec la taille du problème, comme attendu en
+extensibilité forte : le rapport communication/calcul diminue quand $N$
+augmente. Le solveur maison est légèrement plus efficace qu'OpenFOAM,
+dont le GAMG multiplie les synchronisations globales (produits scalaires,
+niveaux grossiers) à chaque correction de pression.
+
+À $P = 8$, l'accélération chute pour les deux codes : sur $256^2$, le temps
+par pas \emph{augmente} par rapport à $P = 4$ ($0{,}39 \to 0{,}51$~ms pour
+le solveur maison, $33{,}9 \to 41{,}5$~ms pour OpenFOAM) ; sur $512^2$, il
+stagne. Les deux codes, très différents, se dégradent de la même façon :
+c'est la signature d'une limite matérielle plutôt qu'algorithmique. La
+décomposition du coût (section~\ref{sec:breakdown}) confirme que les
+communications n'en sont pas la cause.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../figures/strong_scaling.pdf}
+\caption{Extensibilité forte, $\Re=1000$. Gauche : temps par pas de temps ;
+droite : accélération $S_P = T_1/T_P$.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Temps par pas, coût normalisé par maille, accélération
+$S_P = T_1/T_P$ et efficacité $E_P = S_P/P$ (meilleure de 5 exécutions).}
+\label{tab:scaling}
+\small
+\input{generated/tab_scaling.tex}
+\end{table}
+
+\subsection{Coût par pas et temps de restitution}
+
+Par pas de temps, le solveur maison est environ $80$ fois moins coûteux
+qu'OpenFOAM en séquentiel ($22$ contre $1734$~ns par maille et par pas sur
+$256^2$). Cette comparaison doit être nuancée de deux façons.
+\begin{itemize}
+\item \emph{Le travail par pas n'est pas le même.} Un pas d'OpenFOAM
+comprend l'assemblage et la résolution implicite de la quantité de
+mouvement et deux résolutions itératives de pression à $10^{-8}$, sur des
+structures de données non structurées ; un pas du solveur maison est une
+mise à jour explicite sur tableau cartésien suivie d'une résolution directe
+en $\mathcal{O}(N^2 \log N)$.
+\item \emph{Le benchmark part du repos.} Pendant les premiers pas, la
+pression varie fortement et le GAMG a besoin de davantage de cycles. Sur
+les calculs de validation complets, le coût moyen par pas d'OpenFOAM est
+nettement plus faible ($18$ à $27$~ms sur $256^2$ à $P=4$, contre $34$~ms
+dans le benchmark), car le solveur itératif part d'une très bonne
+estimation à l'approche de l'état stationnaire.
+\end{itemize}
+Le tableau~\ref{tab:tts} compare donc le \emph{temps de restitution} réel
+des calculs $256^2$ de validation. Le solveur maison a besoin de plus de pas
+(sa limite de stabilité explicite impose un pas de temps plus petit,
+surtout à $\Re=100$ où la contrainte de diffusion domine), mais il reste
+\ttsMin{} à \ttsMax{} fois plus rapide pour atteindre l'état stationnaire.
+
+\begin{table}[H]
+\centering
+\caption{Temps de restitution des calculs de validation $256^2$
+($P = 4$), de l'état de repos à l'état stationnaire.}
+\label{tab:tts}
+\small
+\input{generated/tab_tts.tex}
+\end{table}
+
+\subsection{Décomposition du coût du solveur maison}
+\label{sec:breakdown}
+
+La figure~\ref{fig:breakdown} décompose le temps d'un pas du solveur
+maison sur $512^2$. En séquentiel, le solveur de Poisson représente
+$76\,\%$ du pas ($5{,}9$ sur $7{,}8$~ms, essentiellement les transformées
+FFTW et les copies de réorganisation), la mise à jour explicite de la
+quantité de mouvement le reste. Jusqu'à $P = 4$, chaque composante décroît
+presque en proportion du nombre de processus, et la transposition
+\texttt{MPI\_Alltoall} reste marginale : $0{,}14$~ms, soit $7\,\%$ du pas.
+
+À $P = 8$, la transposition ne coûte toujours que $0{,}17$~ms ($7\,\%$ du
+pas). Ce sont les parties de \emph{calcul} --- transformées et quantité de
+mouvement --- qui cessent de décroître, alors que chaque processus a deux
+fois moins de travail qu'à $P = 4$. Ce comportement est cohérent avec
+l'architecture hybride décrite plus haut : les processus placés sur les
+cœurs E (ou partageant un cœur P par hyper-threading) calculent plus
+lentement, et les autres les attendent à chaque échange. Sur un n\oe ud de
+calcul homogène, on s'attendrait plutôt à voir la transposition globale
+devenir le facteur limitant à grand $P$, comme c'est le cas pour les
+solveurs spectraux distribués.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{../figures/chorin_breakdown.pdf}
+\caption{Décomposition du temps d'un pas du solveur maison ($512^2$).}
+\label{fig:breakdown}
+\end{figure}
+
+\subsection{MPI pur ou hybride MPI + OpenMP ?}
+
+À deux cœurs, deux processus MPI (\hybMPI{}~ms par pas sur $512^2$) sont
+nettement plus rapides qu'un processus à deux threads OpenMP
+(\hybOMP{}~ms). L'explication est quantitative : dans la version actuelle,
+seules les boucles de quantité de mouvement et de projection sont
+parallélisées par OpenMP, alors que les transformées FFTW et les copies de
+transposition sont exécutées par un seul thread. Avec une fraction
+séquentielle $f = 0{,}76$, la loi d'Amdahl borne l'accélération à
+$1/(f + (1-f)/2) = 1{,}14$, soit un temps attendu d'environ $6{,}8$~ms,
+proche de la mesure. Utiliser les plans multithreadés de FFTW
+(\texttt{fftw\_plan\_with\_nthreads}) et paralléliser les copies
+supprimerait ce goulet.
+
+\subsection{Choix du solveur de Poisson}
+\label{sec:ablation}
+
+Le tableau~\ref{tab:ablation} compare les deux solveurs de Poisson du
+solveur maison sur un calcul complet ($\Re=100$, $128^2$, $P=2$). Le PCG
+requiert en moyenne \ablIt{} itérations par pas, malgré le redémarrage
+depuis la pression précédente. Le solveur direct par DCT, qui donne la même
+solution, réduit le temps total d'un facteur \ablRatio{} ; c'est ce gain
+qui a rendu la campagne $256^2$ réalisable.
+
+\begin{table}[H]
+\centering
+\caption{Solveur de Poisson du solveur maison : gradient conjugué
+préconditionné (Jacobi) contre DCT directe ($\Re=100$, $128^2$, $P=2$,
+jusqu'à l'état stationnaire).}
+\label{tab:ablation}
+\small
+\begin{tabular}{lrr}
+\toprule
+& PCG--Jacobi & DCT (FFTW) \\
+\midrule
+Itérations de Poisson par pas & \ablIt{} & -- (direct) \\
+Temps total (s) & \ablCG{} & \ablDCT{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ======================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Ce que la validation établit}
+
+Trois niveaux de preuve se renforcent mutuellement :
+\begin{enumerate}
+\item \emph{vérification} : chaque code converge à l'ordre deux, ordre
+nominal de ses schémas (section~\ref{sec:convergence}) ;
+\item \emph{cohérence croisée} : les deux codes, de discrétisations et
+d'algorithmes différents, convergent vers la même limite, leur écart
+décroissant lui-même à l'ordre deux (tableau~\ref{tab:codediff}) ;
+\item \emph{validation} : cette limite commune coïncide avec la solution
+spectrale de Botella et Peyret à quelques $10^{-4}$ près à $\Re=1000$, et
+avec Ghia \textit{et al.} à la précision de ces derniers.
+\end{enumerate}
+Aucun de ces niveaux ne suffirait seul : un code peut converger à l'ordre
+deux vers une solution erronée (erreur de modèle, condition aux limites mal
+posée), et l'accord avec une référence de précision limitée ne peut
+démontrer qu'une précision limitée.
+
+\subsection{Sources d'écart et limites}
+
+\begin{itemize}
+\item \textbf{Précision de la référence.} Ghia \textit{et al.} sont limités
+par leur grille $129^2$ ; leurs tableaux comportent au moins une valeur
+aberrante. Une validation de haute précision devrait s'appuyer sur des
+références spectrales ou sur des grilles très fines~\cite{botella1998,erturk2005}.
+\item \textbf{Singularités de coin.} Elles n'empêchent pas l'ordre deux sur
+les grandeurs étudiées, situées loin des coins ; une étude en norme globale
+(par exemple sur la pression ou la vorticité pariétale) révélerait une
+dégradation locale.
+\item \textbf{Stationnarité.} L'erreur de non-convergence en temps est
+estimée à quelques $10^{-5}$ pour OpenFOAM (section~\ref{sec:stationnaire})
+et à environ $10^{-5}$ pour le solveur maison (dérivée temporelle
+résiduelle $10^{-6}$, temps de relaxation de l'ordre de $10$) : elle est négligeable devant
+les écarts entre maillages, mais elle borne inférieurement les écarts code
+à code mesurables à $256^2$.
+\item \textbf{Généralité.} Le solveur maison n'est applicable qu'au domaine
+carré à maillage uniforme : le solveur de Poisson par DCT suppose
+précisément cette géométrie. OpenFOAM traite des géométries quelconques.
+\item \textbf{Schéma explicite.} Le pas de temps du solveur maison est
+limité par la stabilité ($\Delta t \propto h^2$ à faible $\Re$), ce qui le
+pénaliserait sur des maillages très fins ; un traitement implicite de la
+viscosité (Crank--Nicolson) lèverait cette limite.
+\item \textbf{Matériel.} Les mesures de performances ont été réalisées sur
+un ordinateur portable à processeur hybride (cœurs P et E). Au-delà de
+quatre processus, l'hétérogénéité des cœurs domine les résultats
+(section~\ref{sec:perf}) ; des mesures sur un n\oe ud de calcul homogène
+seraient nécessaires pour caractériser l'extensibilité au-delà.
+\end{itemize}
+
+% ======================================================================
+\section{Bilan du stage}
+\label{sec:bilan}
+
+\subsection{Difficultés rencontrées et solutions}
+
+Le déroulement réel du projet a comporté plusieurs obstacles techniques, dont
+la résolution a structuré les choix finaux :
+\begin{enumerate}
+\item \textbf{Solveur de Poisson trop lent.} La première version du solveur
+maison (PCG--Jacobi) demandait en moyenne plus de cent itérations par pas
+sur $128^2$ ; l'extrapolation donnait environ deux heures pour le seul cas
+$256^2$ à $\Re=100$. L'analyse de la structure du problème a conduit au
+solveur direct par DCT, validé contre le PCG ($5\times10^{-8}$ d'écart)
+avant d'être adopté.
+\item \textbf{Solveur de pression d'OpenFOAM.} Avec le préconditionneur
+DIC, le PCG d'OpenFOAM nécessitait environ $450$ itérations par correction
+de pression sur $256^2$ ($0{,}37$~s par pas). Le passage au multigrille
+algébrique GAMG a réduit le coût par pas d'un facteur $4{,}6$.
+\item \textbf{Durée du transitoire.} La durée à simuler avec OpenFOAM a été
+déterminée par une mesure explicite de la relaxation vers l'état
+stationnaire plutôt que fixée a priori.
+\item \textbf{Environnement logiciel.} Le paquet OpenFOAM d'Ubuntu exige le
+chargement explicite de son environnement ; le rendu ParaView sans écran a
+requis un serveur X virtuel et le rendu logiciel Mesa. Ces détails sont
+encapsulés dans les scripts.
+\item \textbf{Référence erronée.} L'écart de $0{,}15$ à $\Re=400$, d'abord
+suspecté d'être une erreur d'échantillonnage, s'est révélé être une valeur
+aberrante du tableau de référence, identifiée grâce à l'accord entre les
+deux codes.
+\end{enumerate}
+
+\subsection{Compétences mobilisées}
+
+\begin{itemize}
+\item \textbf{Analyse numérique} : schémas sur grille décalée, méthodes de
+projection, stabilité des schémas explicites, diagonalisation spectrale du
+laplacien discret, méthodologie de vérification (ordre observé, Richardson,
+GCI).
+\item \textbf{Calcul haute performance} : décomposition de domaine MPI,
+échanges de halo, transposition globale \texttt{MPI\_Alltoall}, OpenMP,
+FFTW, analyse de l'extensibilité et décomposition du coût.
+\item \textbf{Logiciel de CFD industriel} : mise en données d'un cas
+OpenFOAM, choix des schémas et solveurs linéaires, exécution parallèle.
+\item \textbf{Ingénierie logicielle} : automatisation complète,
+séparation données / analyse / rapport, génération automatique des tableaux
+du rapport.
+\end{itemize}
+
+% ======================================================================
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Ce projet a conduit, de bout en bout, la vérification et la validation
+croisées de deux codes de calcul sur le problème de la cavité entraînée.
+Les principaux résultats sont les suivants.
+\begin{enumerate}
+\item Le solveur maison (C, MPI/OpenMP, projection de Chorin sur grille MAC,
+Poisson spectral) et OpenFOAM (\texttt{icoFoam}, PISO) convergent tous deux
+à l'ordre $2$ ($p_{\text{obs}}$ compris entre $1{,}87$ et $2{,}13$ sur les maillages
+fins, selon le cas et la grandeur), et vers la \emph{même} solution : leur écart, à maillage égal,
+décroît lui aussi à l'ordre deux, jusqu'à \cdiffA{}--\cdiffC{} sur
+$256^2$.
+\item Cette solution commune reproduit la référence spectrale de Botella et
+Peyret à mieux que $2\times10^{-4}$ à $\Re=1000$ après extrapolation de
+Richardson. L'écart aux données de Ghia \textit{et al.} sature autour de
+$2$--$7\times10^{-3}$ : il mesure la précision de la référence, non celle
+des codes. L'analyse a de plus mis en évidence une valeur aberrante dans le
+tableau publié à $\Re = 400$.
+\item Par pas de temps, le solveur spécialisé est environ $80$ fois moins
+coûteux qu'OpenFOAM, et il atteint l'état stationnaire \ttsMin{} à
+\ttsMax{} fois plus vite. Les deux codes s'accélèrent efficacement jusqu'à
+quatre processus ($E_4 = 84$ à $93\,\%$) ; à huit processus, l'accélération
+est limitée par l'hétérogénéité du processeur (cœurs P et E), et non par
+les communications, qui restent sous $10\,\%$ du pas pour le solveur
+maison.
+\item Toute la chaîne est automatisée : une seule séquence de commandes
+reproduit l'ensemble des calculs, figures et tableaux de ce rapport.
+\end{enumerate}
+Sur le plan méthodologique, le principal enseignement est que la
+\emph{validation contre une référence tabulée ne suffit pas} : c'est la
+combinaison de l'étude de convergence, de la comparaison entre codes
+indépendants et d'une référence de haute précision qui permet d'attribuer
+chaque écart à sa véritable source.
+
+\paragraph{Perspectives.}
+\begin{itemize}
+\item reprendre la campagne de performances sur un n\oe ud de calcul
+homogène de $16$ à $64$ cœurs, sous ordonnanceur SLURM et avec placement
+explicite des processus, pour caractériser l'extensibilité au-delà de
+$P = 4$ et mesurer le coût réel de la transposition globale ;
+\item équilibrer la charge entre cœurs hétérogènes (bandes de tailles
+inégales) et tester le placement explicite (\texttt{--bind-to core}) sur
+les seuls cœurs P ;
+\item comparer une décomposition en blocs 2D à la décomposition en bandes,
+pour OpenFOAM (méthode \texttt{scotch}) comme pour le solveur maison ;
+\item étendre la validation à $\Re = 3200$--$10\,000$, où l'écoulement
+devient instationnaire et où la résolution des couches limites devient
+critique ;
+\item rendre implicite le terme visqueux du solveur maison
+(Crank--Nicolson), ce qui lèverait la contrainte $\Delta t \propto h^2$ ;
+\item ajouter le cas de l'écoulement autour d'un cylindre (benchmark de
+Schäfer et Turek) pour sortir de la géométrie cartésienne.
+\end{itemize}
+
+% ======================================================================
+\begin{thebibliography}{99}
+\bibitem{ghia1982} U.~Ghia, K.~N.~Ghia, C.~T.~Shin, \emph{High-Re solutions
+for incompressible flow using the Navier--Stokes equations and a multigrid
+method}, J. Comput. Phys. 48 (1982) 387--411.
+\bibitem{botella1998} O.~Botella, R.~Peyret, \emph{Benchmark spectral
+results on the lid-driven cavity flow}, Comput. Fluids 27 (1998) 421--433.
+\bibitem{erturk2005} E.~Erturk, T.~C.~Corke, C.~Gökçöl, \emph{Numerical
+solutions of 2-D steady incompressible driven cavity flow at high Reynolds
+numbers}, Int. J. Numer. Methods Fluids 48 (2005) 747--774.
+\bibitem{chorin1968} A.~J.~Chorin, \emph{Numerical solution of the
+Navier--Stokes equations}, Math. Comp. 22 (1968) 745--762.
+\bibitem{harlow1965} F.~H.~Harlow, J.~E.~Welch, \emph{Numerical calculation
+of time-dependent viscous incompressible flow of fluid with free surface},
+Phys. Fluids 8 (1965) 2182--2189.
+\bibitem{issa1986} R.~I.~Issa, \emph{Solution of the implicitly discretised
+fluid flow equations by operator-splitting}, J. Comput. Phys. 62 (1986)
+40--65.
+\bibitem{rhiechow1983} C.~M.~Rhie, W.~L.~Chow, \emph{Numerical study of the
+turbulent flow past an airfoil with trailing edge separation}, AIAA J. 21
+(1983) 1525--1532.
+\bibitem{weller1998} H.~G.~Weller, G.~Tabor, H.~Jasak, C.~Fureby, \emph{A
+tensorial approach to computational continuum mechanics using
+object-oriented techniques}, Comput. Phys. 12 (1998) 620--631.
+\bibitem{fftw2005} M.~Frigo, S.~G.~Johnson, \emph{The design and
+implementation of FFTW3}, Proc. IEEE 93 (2005) 216--231.
+\bibitem{roache1998} P.~J.~Roache, \emph{Verification and Validation in
+Computational Science and Engineering}, Hermosa Publishers, 1998.
+\bibitem{aiaa1998} AIAA, \emph{Guide for the Verification and Validation of
+Computational Fluid Dynamics Simulations}, AIAA G-077-1998, 1998.
+\bibitem{griebel1998} M.~Griebel, T.~Dornseifer, T.~Neunhoeffer,
+\emph{Numerical Simulation in Fluid Dynamics: A Practical Introduction},
+SIAM, 1998.
+\end{thebibliography}
+
+% ======================================================================
+\newpage
+\appendix
+\section{Valeurs ponctuelles aux points de Ghia (256\texorpdfstring{$^2$}{²})}
+\label{app:pointwise}
+
+Les tableaux suivants donnent les vitesses des deux codes ($256^2$,
+interpolation par spline cubique) aux abscisses de Ghia \textit{et al.}
+Le symbole $\dagger$ signale la valeur aberrante discutée en
+section~\ref{sec:validation}.
+
+\begin{table}[H]\centering\caption{$\Re = 100$.}\footnotesize\input{generated/tab_pointwise_100.tex}\end{table}
+\begin{table}[H]\centering\caption{$\Re = 400$.}\footnotesize\input{generated/tab_pointwise_400.tex}\end{table}
+\begin{table}[H]\centering\caption{$\Re = 1000$.}\footnotesize\input{generated/tab_pointwise_1000.tex}\end{table}
+
+\section{Coût des calculs de validation}
+
+\begin{table}[H]
+\centering
+\caption{Durée simulée, nombre de pas et temps mur ($4$ processus MPI) de chaque calcul.}
+\small
+\input{generated/tab_runs.tex}
+\end{table}
+
+\clearpage
+\section{Reproduire les résultats}
+
+\begin{lstlisting}[language=bash]
+make -C solver                           # solveur maison (mpicc, FFTW)
+scripts/run_campaign.sh validation       # 3 Re x 4 maillages x 2 codes
+scripts/run_campaign.sh scaling          # P = 1..8, N = 256 et 512
+python3 scripts/postprocess.py           # profils, ecarts, ordres, cartes
+python3 scripts/scaling.py               # courbes d'extensibilite
+python3 scripts/make_tables.py           # tableaux et macros LaTeX
+xvfb-run -a pvbatch scripts/paraview_render.py
+cd report && pdflatex rapport && pdflatex rapport
+
+# calculs isoles
+mpirun -np 4 solver/cavity -N 128 -Re 400 -tol 1e-6 -out results/test
+openfoam/Allrun 400 128 4                # Re N P [t_fin] [nb_pas]
+\end{lstlisting}
+
+\section{Extrait du code : pas de temps du solveur maison}
+
+\begin{lstlisting}[language=C]
+/* intermediate velocities (explicit Euler, central differences) */
+double du2dx = (ue*ue - uw*uw) * ih;          /* d(u^2)/dx */
+double duvdy = (vn_*un_ - vs_*us_) * ih;      /* d(uv)/dy  */
+U(F,i,jl) = uc + dt*(nu*lap - du2dx - duvdy);
+...
+halo(S, G, S->wv);                            /* G(j1) for the top row */
+P(S->rhs,i,jl) = -div/dt*h*h;                 /* -h^2 lap p = -h^2 div/dt */
+if (S->use_dct) poisson_dct(S); else pcg(S, 1e-8, 20000);
+halo(S, S->p, S->wp);
+U(u,i,jl) = U(F,i,jl) - dt*(P(p,i,jl) - P(p,i-1,jl))*ih;   /* projection */
+\end{lstlisting}

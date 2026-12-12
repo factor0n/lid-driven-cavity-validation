@@ -1,0 +1,38 @@
+nohup: ignoring input
+[01:15:06] chorin   Re=100 N=32
+[01:15:07] chorin   Re=100 N=64
+[01:15:07] chorin   Re=100 N=128
+[01:15:10] chorin   Re=100 N=256
+[01:15:43] chorin   Re=400 N=32
+[01:15:44] chorin   Re=400 N=64
+[01:15:45] chorin   Re=400 N=128
+[01:15:47] chorin   Re=400 N=256
+[01:16:05] chorin   Re=1000 N=32
+[01:16:07] chorin   Re=1000 N=64
+[01:16:10] chorin   Re=1000 N=128
+[01:16:18] chorin   Re=1000 N=256
+[01:16:48] icoFoam  Re=100 N=32
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re100_N32_np4 (3.07 s, 1920 steps)
+[01:16:52] icoFoam  Re=400 N=32
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re400_N32_np4 (5.32 s, 3200 steps)
+[01:16:57] icoFoam  Re=1000 N=32
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re1000_N32_np4 (8.53 s, 6400 steps)
+[01:17:06] icoFoam  Re=100 N=64
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re100_N64_np4 (8.96 s, 3840 steps)
+[01:17:15] icoFoam  Re=400 N=64
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re400_N64_np4 (13.36 s, 6400 steps)
+[01:17:29] icoFoam  Re=1000 N=64
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re1000_N64_np4 (24.15 s, 12800 steps)
+[01:17:53] icoFoam  Re=100 N=128
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re100_N128_np4 (40.78 s, 7680 steps)
+[01:18:35] icoFoam  Re=400 N=128
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re400_N128_np4 (62.98 s, 12800 steps)
+[01:19:38] icoFoam  Re=1000 N=128
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re1000_N128_np4 (105.96 s, 25600 steps)
+[01:21:25] icoFoam  Re=100 N=256
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re100_N256_np4 (413.45 s, 15360 steps)
+[01:28:20] icoFoam  Re=400 N=256
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re400_N256_np4 (554.97 s, 25600 steps)
+[01:37:37] icoFoam  Re=1000 N=256
+done: /home/izanami/code/cavity-validation/openfoam/runs/Re1000_N256_np4 (902.71 s, 51200 steps)
+[01:52:41] campaign 'validation' finished

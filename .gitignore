@@ -1,0 +1,10 @@
+solver/cavity
+openfoam/runs/
+results/chorin/*/fields.vtk
+results/scaling/*/fields.vtk
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+__pycache__/
+.venv/

@@ -1,0 +1,13 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      decomposeParDict;
+}
+
+// Horizontal slabs (1 x P x 1), identical to the in-house solver decomposition
+numberOfSubdomains NPROCS;
+method          simple;
+coeffs          { n (1 NPROCS 1); delta 0.001; }

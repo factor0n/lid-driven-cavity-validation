@@ -1,0 +1,672 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{courier}
+\linespread{1.05}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage[separate-uncertainty=true,output-decimal-marker={,}]{siunitx}
+\usepackage{xcolor}
+\usepackage{caption,subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[ruled,vlined,linesnumbered,french]{algorithm2e}
+\usepackage{fancyhdr}
+\usepackage{mdframed}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{boxbg}{HTML}{F3F6FB}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlist{itemsep=2pt,topsep=4pt}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+        rulecolor=\color{gray!50},backgroundcolor=\color{gray!4},columns=fullflexible,
+        keepspaces=true,showstringspaces=false}
+\newmdenv[backgroundcolor=boxbg,linecolor=accent,linewidth=0pt,leftline=true,
+          linewidth=2pt,innerleftmargin=10pt,innertopmargin=6pt,innerbottommargin=6pt,
+          skipabove=8pt,skipbelow=8pt]{encadre}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textsc{Cavité entraînée -- validation croisée}}
+\rhead{\small A.~Gounnou}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% French typography without babel
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\contentsname}{Table des matières}
+\renewcommand{\refname}{Références}
+\renewcommand{\abstractname}{Résumé}
+\renewcommand{\appendixname}{Annexe}
+\renewcommand{\Re}{\mathrm{Re}}
+\newcommand{\og}{\guillemotleft\,}
+\newcommand{\fg}{\,\guillemotright}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+
+\input{generated/macros.tex}
+
+\begin{document}
+
+% ======================================================================
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large\textsc{Rapport de stage -- Ingénierie HPC \& Simulation numérique}}\\[2.2cm]
+\rule{\linewidth}{0.6pt}\\[0.5cm]
+{\LARGE\bfseries Validation croisée d'un écoulement\\[0.25cm] en cavité entraînée}\\[0.5cm]
+{\Large Solveur maison, OpenFOAM et Ghia \textit{et al.} (1982)}\\[0.3cm]
+\rule{\linewidth}{0.6pt}\\[1.6cm]
+\includegraphics[width=0.36\linewidth]{../figures/paraview_chorin_Re1000.png}\hspace{0.03\linewidth}%
+\includegraphics[width=0.36\linewidth]{../figures/paraview_icoFoam_Re1000.png}\\[0.2cm]
+{\small Lignes de courant et module de vitesse à $\Re=1000$ ($256^2$) :\\
+solveur maison (gauche) et OpenFOAM (droite), rendus ParaView.}\\[1.8cm]
+{\large Ayoub \textsc{Gounnou}}\\[0.2cm]
+{\normalsize Université de Perpignan Via Domitia }\\[0.2cm]
+{\normalsize Encadrant :Francisco Bonaldi}\\[1.2cm]
+{\large 10 juin 2026}
+\vfill
+\end{titlepage}
+
+% ======================================================================
+\begin{abstract}
+\noindent
+Ce rapport présente un projet mené de bout en bout selon le format d'un stage
+d'ingénierie : la vérification et la validation croisées de deux codes de calcul
+pour l'écoulement incompressible bidimensionnel en cavité entraînée, à
+$\Re = 100$, $400$ et $1000$. Le premier code est un solveur Navier--Stokes
+développé pour ce projet en C (MPI + OpenMP) : grille décalée de type MAC,
+différences centrées d'ordre deux, projection explicite de Chorin et solveur
+de Poisson direct spectral (transformée en cosinus discrète, FFTW, transposition
+\texttt{MPI\_Alltoall}). Le second est le solveur \texttt{icoFoam} d'OpenFOAM
+(volumes finis colocalisés, algorithme PISO, multigrille algébrique GAMG). Les
+profils de vitesse sur les lignes médianes sont comparés entre eux et aux
+données de référence de Ghia, Ghia et Shin (1982) sur quatre maillages, de
+$32^2$ à $256^2$ mailles.
+
+Les deux codes convergent vers la même solution continue : leur écart mutuel
+décroît à l'ordre deux et n'est plus que de \cdiffC{} (écart RMS) à $\Re=1000$
+sur la grille la plus fine. L'ordre de précision observé, estimé par
+raffinements successifs, vaut environ $2$ pour les deux codes, conformément à
+la théorie ; à $\Re=1000$, le régime asymptotique n'est atteint qu'à partir
+de $64^2$ pour les deux codes. Après extrapolation de Richardson, les extrema
+de vitesse reproduisent la solution spectrale de Botella et Peyret à
+$2\times10^{-4}$ près. L'écart aux données de Ghia sature autour de
+$2$--$7\times10^{-3}$ : il est dominé par la précision propre de la référence
+(grille $129^2$), et l'étude met en évidence une valeur incohérente dans le
+tableau publié à $\Re=400$. Enfin, les performances parallèles des deux codes
+sont comparées à décomposition de domaine identique sur $1$ à $8$ processus
+MPI : le solveur maison, spécialisé, est environ $80$ fois moins coûteux par
+pas de temps et atteint l'état stationnaire \ttsMin{} à \ttsMax{} fois plus
+vite. Les deux codes s'accélèrent efficacement jusqu'à quatre processus
+(efficacité de $84$ à $93\,\%$). L'ensemble de la chaîne (calculs,
+post-traitement, figures, tableaux de ce rapport) est automatisé et
+reproductible par une seule commande.
+
+\medskip\noindent\textbf{Mots-clés :} CFD, Navier--Stokes incompressible,
+cavité entraînée, vérification et validation, ordre de convergence,
+extrapolation de Richardson, OpenFOAM, MPI, OpenMP, FFTW.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ======================================================================
+\section{Introduction}
+
+\subsection{Contexte et motivation}
+
+Un code de mécanique des fluides numérique ne vaut que par la confiance que
+l'on peut accorder à ses résultats. Cette confiance se construit en deux
+étapes complémentaires, codifiées par Roache~\cite{roache1998} et par les
+guides de l'AIAA~\cite{aiaa1998} :
+\begin{itemize}
+\item la \emph{vérification}, qui répond à la question \og résout-on
+correctement les équations ? \fg{} : le code converge-t-il vers la solution
+exacte du modèle continu, et à l'ordre attendu ?
+\item la \emph{validation}, qui répond à la question \og résout-on les bonnes
+équations ? \fg{} : les résultats concordent-ils avec une référence
+indépendante (expérience ou solution numérique de haute précision) ?
+\end{itemize}
+
+La cavité carrée entraînée par une paroi mobile est le cas test canonique de
+la CFD incompressible~\cite{ghia1982,botella1998,erturk2005}. Sa géométrie est
+triviale, ses conditions aux limites sont sans ambiguïté, et pourtant
+l'écoulement contient l'essentiel de la physique difficile : un tourbillon
+primaire non linéaire, des tourbillons secondaires de coin, des couches
+limites minces et deux singularités de pression aux coins supérieurs. Les
+tableaux de Ghia \textit{et al.}~\cite{ghia1982} sont devenus, depuis plus de
+quarante ans, la référence par défaut pour valider un nouveau solveur.
+
+\subsection{Objectifs et cahier des charges}
+
+Le projet vise à produire un livrable comparable à celui d'un stage
+d'ingénieur en calcul scientifique : un code, une méthodologie, des résultats
+chiffrés et un rapport. Les objectifs sont résumés au tableau~\ref{tab:cdc}.
+
+\begin{table}[H]
+\centering
+\caption{Cahier des charges du projet.}
+\label{tab:cdc}
+\small
+\begin{tabular}{p{0.04\linewidth}p{0.44\linewidth}p{0.42\linewidth}}
+\toprule
+& Objectif & Livrable / critère \\
+\midrule
+O1 & Solveur Navier--Stokes 2D parallèle (C, MPI/OpenMP) & code compilable, résultats
+identiques quel que soit le nombre de processus \\
+O2 & Cas OpenFOAM \texttt{icoFoam} (PISO) paramétré en $\Re$, $N$, $P$ & script
+\texttt{Allrun} générant, décomposant et exécutant chaque cas \\
+O3 & Validation contre Ghia \textit{et al.} pour $\Re = 100, 400, 1000$ & profils
+sur les lignes médianes, écarts RMS et maximaux \\
+O4 & Étude de convergence sur $32^2 \to 256^2$ & ordre observé, extrapolation de
+Richardson, indice GCI \\
+O5 & Comparaison des performances parallèles (1 à 8 cœurs) & temps par pas,
+accélération, efficacité, décomposition du coût \\
+O6 & Reproductibilité totale & une commande régénère chiffres, figures et tableaux \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Démarche et organisation du travail}
+
+Le travail a été découpé en lots, à la manière d'un plan de stage
+(tableau~\ref{tab:lots}). L'ordre n'est pas anodin : l'infrastructure de
+comparaison (lecture homogène des deux codes, données de référence) a été
+mise en place avant les campagnes de calcul, de sorte que chaque résultat
+intermédiaire pouvait être contrôlé immédiatement.
+
+\begin{table}[H]
+\centering
+\caption{Découpage du projet en lots de travail.}
+\label{tab:lots}
+\small
+\begin{tabular}{lp{0.42\linewidth}p{0.36\linewidth}}
+\toprule
+Lot & Contenu & Production \\
+\midrule
+L1 & Étude bibliographique, choix des méthodes & sections~\ref{sec:physique}--\ref{sec:methodes} \\
+L2 & Développement du solveur maison, tests de non-régression ($P=1$ vs $P=2$, PCG vs DCT) & \texttt{solver/} \\
+L3 & Mise en place du cas OpenFOAM, automatisation & \texttt{openfoam/} \\
+L4 & Campagne de validation ($3 \times 4$ cas par code) & \texttt{results/} \\
+L5 & Post-traitement, vérification, analyse & \texttt{scripts/}, figures \\
+L6 & Campagne de performances parallèles & section~\ref{sec:perf} \\
+L7 & Rédaction & ce rapport \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Plan du rapport}
+
+La section~\ref{sec:physique} pose le problème physique et discute la
+référence. La section~\ref{sec:methodes} décrit les deux méthodes numériques,
+la section~\ref{sec:parallel} leur parallélisation et la
+section~\ref{sec:vv} la méthodologie de vérification et la chaîne d'outils.
+Les résultats sont présentés en trois temps : validation
+(section~\ref{sec:validation}), convergence en maillage
+(section~\ref{sec:convergence}) et performances (section~\ref{sec:perf}).
+La section~\ref{sec:discussion} discute les limites, la
+section~\ref{sec:bilan} dresse le bilan du stage et la
+section~\ref{sec:conclusion} conclut.
+
+% ======================================================================
+\section{Problème physique et données de référence}
+\label{sec:physique}
+
+\subsection{Équations et conditions aux limites}
+
+On considère un fluide newtonien incompressible dans le carré
+$\Omega = [0,1]^2$. Avec la longueur du côté $L$ et la vitesse de la paroi
+$U$ comme échelles, les équations de Navier--Stokes adimensionnées
+s'écrivent
+\begin{equation}
+\label{eq:ns}
+\frac{\partial \vect{u}}{\partial t} + \nabla\!\cdot(\vect{u}\otimes\vect{u})
+= -\nabla p + \frac{1}{\Re}\,\Delta\vect{u},
+\qquad \nabla\!\cdot\vect{u} = 0,
+\qquad \Re = \frac{U L}{\nu},
+\end{equation}
+où $p$ est la pression cinématique. Les conditions aux limites sont
+l'adhérence sur les quatre parois, la paroi supérieure se déplaçant à vitesse
+unité :
+\begin{equation}
+\vect{u} = (1, 0) \ \text{sur } y = 1, \qquad
+\vect{u} = \vect{0} \ \text{sur } x = 0,\ x = 1,\ y = 0.
+\end{equation}
+Aucune condition n'est imposée sur la pression, définie à une constante
+près ; les deux codes fixent cette constante (moyenne nulle pour le solveur
+maison, valeur de référence dans une maille pour OpenFOAM). On recherche la
+solution stationnaire, atteinte en intégrant~\eqref{eq:ns} en temps depuis le
+repos jusqu'à extinction du transitoire.
+
+\subsection{Singularités de coin}
+
+La vitesse de paroi est discontinue aux coins supérieurs $(0,1)$ et $(1,1)$ :
+elle y passe brutalement de $1$ à $0$. La solution exacte présente alors une
+singularité : la vorticité et la pression y divergent comme $1/r$, où $r$ est
+la distance au coin~\cite{botella1998}. Cette singularité dégrade localement
+la précision de tout schéma et peut réduire l'ordre de convergence observé
+\emph{en norme globale}. Les grandeurs comparées ici --- vitesses sur les
+lignes médianes et extremum de la fonction de courant --- sont situées loin
+des coins, où la solution est régulière : on s'attend donc à y retrouver
+l'ordre nominal des schémas, sous réserve que la pollution d'erreur venue des
+coins reste d'ordre supérieur.
+
+\subsection{Les données de Ghia, Ghia et Shin (1982)}
+
+Ghia \textit{et al.}~\cite{ghia1982} ont résolu la formulation
+fonction de courant--vorticité par une méthode multigrille couplée fortement
+implicite, sur une grille uniforme de $129\times129$ points pour
+$\Re \le 1000$. Ils tabulent $u$ en 17 points de la ligne verticale médiane
+(leur tableau~I), $v$ en 17 points de la ligne horizontale médiane
+(tableau~II) et les caractéristiques des tourbillons (fonction de courant
+extrémale et position du centre).
+
+\begin{encadre}
+\textbf{Précision de la référence.} Les données de Ghia sont elles-mêmes une
+solution numérique sur une grille de pas $h = 1/128$, avec une erreur de
+discrétisation propre. Des références plus précises existent : la solution
+spectrale de Botella et Peyret~\cite{botella1998} ($\Re=1000$) et les calculs
+sur grilles très fines d'Erturk \textit{et al.}~\cite{erturk2005}. Comparer un
+code à Ghia ne permet donc pas de descendre sous un \og plancher \fg{}
+d'environ $10^{-3}$--$10^{-2}$ ; au-delà, c'est la référence qui est
+mesurée. Cette observation, vérifiée quantitativement en
+section~\ref{sec:validation}, motive la comparaison complémentaire
+\emph{code à code} et l'étude de convergence.
+\end{encadre}
+
+% ======================================================================
+\section{Méthodes numériques}
+\label{sec:methodes}
+
+\subsection{Solveur maison : différences finies sur grille décalée}
+
+\paragraph{Maillage.}
+Le carré est découpé en $N\times N$ mailles de pas $h = 1/N$. Les inconnues
+sont disposées selon la grille décalée de Harlow et Welch (MAC)~\cite{harlow1965} :
+\begin{equation}
+u_{i,j} \approx u\big(ih, (j+\tfrac12)h\big),\quad
+v_{i,j} \approx v\big((i+\tfrac12)h, jh\big),\quad
+p_{i,j} \approx p\big((i+\tfrac12)h, (j+\tfrac12)h\big).
+\end{equation}
+Chaque composante de vitesse est ainsi portée par les faces normales à sa
+direction, et la pression au centre des mailles. Ce choix présente deux
+avantages décisifs : le couplage vitesse--pression est naturellement stable
+(pas de modes en damier, donc pas d'interpolation de Rhie--Chow à
+introduire), et la divergence discrète d'un champ projeté est
+\emph{exactement} nulle. Les conditions d'adhérence tangentielles sont
+imposées par des mailles fantômes ($u_{i,-1} = -u_{i,0}$ en paroi
+inférieure, $u_{i,N} = 2 - u_{i,N-1}$ sous la paroi mobile), ce qui les
+rend d'ordre deux.
+
+\paragraph{Discrétisation spatiale.}
+Le terme convectif est écrit sous forme conservative~\cite{griebel1998} et discrétisé par
+différences centrées, en interpolant linéairement les vitesses aux points
+requis ; par exemple, pour la composante $u$ :
+\begin{equation}
+\left.\frac{\partial u^2}{\partial x}\right|_{i,j} \approx
+\frac{1}{h}\left[\left(\frac{u_{i,j}+u_{i+1,j}}{2}\right)^{\!2}
+- \left(\frac{u_{i-1,j}+u_{i,j}}{2}\right)^{\!2}\right],
+\end{equation}
+\begin{equation}
+\left.\frac{\partial (uv)}{\partial y}\right|_{i,j} \approx
+\frac{1}{h}\left[\frac{v_{i-1,j+1}+v_{i,j+1}}{2}\,\frac{u_{i,j}+u_{i,j+1}}{2}
+- \frac{v_{i-1,j}+v_{i,j}}{2}\,\frac{u_{i,j-1}+u_{i,j}}{2}\right].
+\end{equation}
+Le laplacien utilise le schéma à cinq points. L'ensemble est consistant
+d'ordre deux en espace. Aucun décentrement (\emph{upwind}) n'est introduit,
+afin de ne pas ajouter de diffusion numérique : c'est le même choix que celui
+fait côté OpenFOAM (schéma \texttt{Gauss linear}), ce qui rend la
+comparaison des ordres de convergence significative.
+
+\paragraph{Projection de Chorin.}
+L'avancement en temps suit la méthode de projection de
+Chorin~\cite{chorin1968}, avec un schéma d'Euler explicite pour les termes
+convectifs et visqueux :
+\begin{align}
+\vect{u}^{*} &= \vect{u}^{n} + \Delta t\left[-\nabla_h\!\cdot(\vect{u}^n\otimes\vect{u}^n)
++ \tfrac{1}{\Re}\,\Delta_h \vect{u}^{n}\right], \label{eq:pred}\\
+\Delta_h p^{n+1} &= \frac{1}{\Delta t}\,\nabla_h\!\cdot\vect{u}^{*}, \label{eq:poisson}\\
+\vect{u}^{n+1} &= \vect{u}^{*} - \Delta t\,\nabla_h p^{n+1}. \label{eq:proj}
+\end{align}
+L'équation de Poisson~\eqref{eq:poisson} est munie de conditions de Neumann
+homogènes, conséquence de $\vect{u}^*\!\cdot\vect{n} = \vect{u}^{n+1}\!\cdot\vect{n}$
+aux parois. Le système discret est singulier (noyau constant) ; il est
+compatible car la somme discrète de $\nabla_h\!\cdot\vect{u}^*$ est exactement
+nulle, et l'on impose une pression de moyenne nulle.
+
+\begin{encadre}
+\textbf{Propriété utile : l'état stationnaire ne dépend pas de $\Delta t$.}
+Si $\vect{u}^{n+1} = \vect{u}^{n} = \vect{u}$, les relations
+\eqref{eq:pred}--\eqref{eq:proj} donnent
+$\nabla_h\!\cdot(\vect{u}\otimes\vect{u}) + \nabla_h p - \Re^{-1}\Delta_h\vect{u} = 0$
+et $\nabla_h\!\cdot\vect{u} = 0$ : le point fixe du schéma est \emph{exactement}
+la solution des équations stationnaires discrètes, indépendamment du pas de
+temps. L'erreur mesurée à l'état stationnaire est donc une pure erreur
+spatiale, ce qui facilite l'interprétation de l'étude de convergence.
+\end{encadre}
+
+\paragraph{Stabilité et pas de temps.}
+Le schéma explicite impose trois contraintes (avec $|\vect{u}| \le 1$) :
+la limite de diffusion $\Delta t \le \Re\,h^2/4$, la condition CFL
+$\Delta t \le h$, et la condition propre aux différences centrées pour
+l'advection--diffusion avec Euler explicite,
+$\Delta t \le 2/(\Re\,|\vect{u}|^2)$. On prend
+\begin{equation}
+\Delta t = 0{,}8\,\min\!\left(\frac{\Re\,h^2}{4},\ h,\ \frac{2}{\Re}\right).
+\end{equation}
+À $\Re=100$ la limite de diffusion domine sur les grilles fines, à
+$\Re=1000$ c'est la limite $2/\Re$.
+
+\paragraph{Critère d'arrêt.}
+On itère jusqu'à $\max|\vect{u}^{n+1}-\vect{u}^{n}|/\Delta t < 10^{-6}$,
+c'est-à-dire une dérivée temporelle résiduelle inférieure à $10^{-6}$ en
+norme infinie.
+
+\subsection{Solveur de Poisson direct spectral}
+\label{sec:dct}
+
+La résolution de~\eqref{eq:poisson} est, à chaque pas, l'étape la plus
+coûteuse. Une première version utilisait un gradient conjugué préconditionné
+par Jacobi (PCG), redémarré depuis la pression du pas précédent. Son nombre
+d'itérations croît comme $\mathcal{O}(N)$ (le conditionnement du laplacien
+croît comme $h^{-2}$), ce qui rendait le cas $256^2$ prohibitif
+(section~\ref{sec:ablation}).
+
+On exploite donc la structure du problème. Sur une grille uniforme à
+inconnues centrées avec conditions de Neumann, le laplacien discret 1D est
+diagonalisé par la transformée en cosinus discrète de type II (DCT-II) : ses
+vecteurs propres sont $\cos\!\big(\pi k (i+\frac12)/N\big)$ et ses valeurs
+propres (pour l'opérateur $-h^2\Delta_h$)
+\begin{equation}
+\lambda_k = 2 - 2\cos\!\left(\frac{\pi k}{N}\right), \qquad k = 0,\dots,N-1.
+\end{equation}
+En 2D, l'opérateur est diagonal dans la base produit, de valeurs propres
+$\lambda_k + \lambda_l$. La résolution consiste donc à transformer le second
+membre, diviser mode par mode, et revenir dans l'espace physique, en
+$\mathcal{O}(N^2\log N)$ opérations : c'est une méthode \emph{directe},
+exacte à la précision machine près. Le mode $(0,0)$, noyau de l'opérateur,
+est annulé, ce qui impose la moyenne nulle.
+
+En parallèle (décomposition en bandes horizontales, section~\ref{sec:parallel}),
+chaque processus possède des lignes complètes : la DCT selon $x$ est locale.
+Pour la DCT selon $y$, on transpose globalement les données par un
+\texttt{MPI\_Alltoall}, de sorte que chaque processus possède $N/P$ nombres
+d'onde $k$ sur toute la hauteur (algorithme~\ref{alg:dct}). Les transformées
+utilisent FFTW~\cite{fftw2005} (types \texttt{REDFT10}/\texttt{REDFT01}),
+planifiées une fois pour toutes au démarrage.
+
+\begin{algorithm}[H]
+\caption{Résolution directe de $-h^2\Delta_h p = b$ (Neumann), décomposition en bandes.}
+\label{alg:dct}
+\DontPrintSemicolon
+\KwIn{lignes locales $b_{j,i}$, $j\in[j_0,j_1)$, $i\in[0,N)$}
+DCT-II selon $x$ de chaque ligne locale \tcp*{local, FFTW}
+Transposition \texttt{MPI\_Alltoall} : $\hat b_{j,k} \to \hat b_{k,j}$, $k\in[k_0,k_1)$\;
+DCT-II selon $y$ de chaque colonne locale\;
+$\hat p_{k,l} \leftarrow \hat b_{k,l}/(\lambda_k+\lambda_l)$, et $\hat p_{0,0}\leftarrow 0$\;
+DCT-III selon $y$ ; transposition inverse ; DCT-III selon $x$\;
+$p \leftarrow p/(2N)^2$ \tcp*{normalisation de FFTW}
+\end{algorithm}
+
+\subsection{OpenFOAM : volumes finis colocalisés et algorithme PISO}
+
+\paragraph{Formulation.}
+Le solveur \texttt{icoFoam} d'OpenFOAM~\cite{weller1998} (version v1912)
+résout~\eqref{eq:ns} par la méthode des volumes finis sur maillage
+colocalisé : vitesse et pression sont stockées au centre des mailles. Le
+maillage est généré par \texttt{blockMesh} : un bloc de $N\times N\times 1$
+hexaèdres, les faces avant et arrière étant de type \texttt{empty} (calcul
+2D).
+
+\paragraph{Algorithme PISO.}
+Le couplage vitesse--pression est traité par l'algorithme PISO
+d'Issa~\cite{issa1986} : à chaque pas de temps, l'équation de quantité de
+mouvement est assemblée (Euler implicite, convection linéarisée avec le flux
+de masse du pas précédent) et résolue pour une vitesse prédite, puis deux
+corrections successives de pression ($n_{\text{corr}} = 2$) rétablissent la
+conservation de la masse. Sur maillage colocalisé, le flux aux faces est
+construit par une interpolation de type Rhie--Chow~\cite{rhiechow1983}, qui
+supprime les modes de pression en damier. Il est connu que cette
+interpolation introduit, à l'état stationnaire, une légère dépendance de la
+solution au pas de temps ; elle est d'ordre supérieur et n'affecte pas
+l'ordre spatial nominal.
+
+\paragraph{Paramètres numériques.}
+Le tableau~\ref{tab:of} résume la configuration. Le choix de schémas
+centrés non décentrés est délibéré : il aligne la précision formelle des deux
+codes (ordre deux). Le pas de temps est fixé à un nombre de Courant de
+$0{,}5$ ($\Delta t = h/2$), et la durée simulée ($t = 30$, $50$ et $100$ pour
+$\Re = 100$, $400$, $1000$) a été choisie à partir d'un essai préliminaire
+(section~\ref{sec:stationnaire}).
+
+\begin{table}[H]
+\centering
+\caption{Configuration du cas OpenFOAM (\texttt{system/fvSchemes}, \texttt{fvSolution}).}
+\label{tab:of}
+\small
+\begin{tabular}{lp{0.62\linewidth}}
+\toprule
+Élément & Choix \\
+\midrule
+Dérivée temporelle & \texttt{Euler} (implicite, ordre 1 ; seul l'état stationnaire est exploité) \\
+Gradient, laplacien & \texttt{Gauss linear}, \texttt{orthogonal} \\
+Convection \texttt{div(phi,U)} & \texttt{Gauss linear} (centré, ordre 2) \\
+Pression & GAMG, lisseur Gauss--Seidel, tolérance absolue $10^{-8}$, relative $10^{-2}$ ($0$ pour la correction finale) \\
+Vitesse & \texttt{smoothSolver} Gauss--Seidel symétrique, tolérance $10^{-9}$ \\
+PISO & 2 correcteurs, 0 correction de non-orthogonalité \\
+Pas de temps & $\mathrm{Co} = 0{,}5$, soit $\Delta t = 0{,}5\,h$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Synthèse comparative}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des deux approches.}
+\label{tab:compare}
+\small
+\begin{tabular}{p{0.26\linewidth}p{0.32\linewidth}p{0.32\linewidth}}
+\toprule
+& Solveur maison & OpenFOAM \texttt{icoFoam} \\
+\midrule
+Discrétisation & différences finies, grille MAC décalée & volumes finis, colocalisé \\
+Couplage $\vect{u}$--$p$ & projection de Chorin (exacte) & PISO + Rhie--Chow \\
+Temps & Euler explicite & Euler implicite (prédicteur) \\
+Pas de temps & limité par stabilité ($\le 2/\Re$, $\Re h^2/4$) & $\mathrm{Co}=0{,}5$ \\
+Poisson & direct spectral (DCT, FFTW) & itératif, GAMG \\
+Ordre spatial formel & 2 & 2 \\
+Généralité & carré uniforme uniquement & maillages non structurés quelconques \\
+Lignes de code & $\approx 520$ (C) & bibliothèque de $\sim 10^6$ lignes (C++) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La différence la plus profonde est la \emph{généralité} : le solveur maison
+exploite la géométrie (grille cartésienne uniforme) jusque dans son solveur
+de Poisson, alors qu'OpenFOAM est conçu pour des maillages quelconques. La
+comparaison des performances (section~\ref{sec:perf}) doit être lue à cette
+aune : elle mesure le gain que procure une méthode spécialisée, non la
+qualité intrinsèque d'un logiciel par rapport à l'autre.
+
+% ======================================================================
+\section{Parallélisation}
+\label{sec:parallel}
+
+\subsection{Décomposition de domaine identique pour les deux codes}
+
+Pour que la comparaison des performances porte sur les algorithmes et non
+sur la stratégie de partitionnement, les deux codes utilisent la même
+décomposition : $P$ bandes horizontales de $N/P$ lignes de mailles. Côté
+OpenFOAM, c'est la méthode \texttt{simple} de \texttt{decomposePar} avec les
+coefficients $(1, P, 1)$. Une décomposition en bandes n'est pas optimale
+pour la surface d'échange (un découpage en blocs carrés réduit les
+communications de halo d'un facteur $\sqrt{P}/2$), mais elle est la plus
+naturelle pour la transposition du solveur spectral et reste raisonnable
+pour $P \le 8$.
+
+\subsection{Communications du solveur maison}
+
+Chaque processus stocke une ligne de mailles fantômes de part et d'autre de
+sa bande. Un pas de temps comporte :
+\begin{itemize}
+\item des échanges de halo (\texttt{MPI\_Sendrecv}) de $u$, $v$, $p$ et de la
+vitesse intermédiaire $v^*$ : quelques messages de $\approx N$ réels par
+voisin, soit un volume en $\mathcal{O}(N)$ indépendant de $P$ ;
+\item deux \texttt{MPI\_Alltoall} pour le solveur spectral, chacun déplaçant
+$(P-1)/P \times N^2/P$ réels par processus ;
+\item deux réductions globales (\texttt{MPI\_Allreduce}) : moyenne du second
+membre et critère de stationnarité.
+\end{itemize}
+Le calcul local est en $\mathcal{O}(N^2/P)$ : le rapport
+communication/calcul des halos décroît comme $P/N$, celui de la
+transposition est à peu près constant en $P$. On s'attend donc à ce que la
+transposition limite l'efficacité parallèle pour de grands $P$ --- c'est le
+prix bien connu des solveurs spectraux distribués.
+
+\subsection{Parallélisme hybride MPI + OpenMP}
+
+À l'intérieur d'une bande, les boucles sur les lignes (prédiction de la
+vitesse, divergence, projection, produits scalaires du PCG) sont
+parallélisées par OpenMP (\texttt{parallel for}, réductions). Les appels MPI
+sont faits par le thread maître (\texttt{MPI\_THREAD\_FUNNELED}). Ce mode
+permet de comparer, à nombre de cœurs fixé, $P$ processus MPI à
+$P/T$ processus de $T$ threads.
+
+\subsection{Non-régression parallèle}
+
+Avant toute campagne, les sorties à $P=1$ et $P=2$ ont été comparées, ainsi
+que les solveurs de Poisson PCG et DCT : les profils coïncident à
+$5\times10^{-8}$ près, ce qui correspond à la tolérance du PCG. La
+décomposition n'altère donc pas la solution.
+
+% ======================================================================
+\section{Méthodologie de vérification et chaîne d'outils}
+\label{sec:vv}
+
+\subsection{Échantillonnage cohérent sur les lignes médianes}
+
+Pour $N$ pair, les lignes médianes $x = 0{,}5$ et $y = 0{,}5$ coïncident
+avec des faces de maille. Sur la grille MAC, $u$ est donc connu
+\emph{exactement} sur la ligne verticale aux hauteurs
+$y_j = (j+\frac12)h$, et $v$ sur la ligne horizontale. Pour OpenFOAM, on
+prend la moyenne des deux mailles adjacentes à la ligne, interpolation
+linéaire d'ordre deux --- cohérente avec la précision des schémas. Les deux
+codes sont ainsi échantillonnés aux mêmes abscisses, auxquelles on ajoute les
+valeurs aux parois. Les valeurs aux points de Ghia et sur une grille commune
+de 97 points sont obtenues par splines cubiques (erreur d'interpolation en
+$\mathcal{O}(h^4)$, négligeable).
+
+Les fonctionnelles scalaires utilisées pour la vérification sont le minimum
+de $u$ sur la ligne verticale ($u_{\min}$), et les extrema de $v$ sur la
+ligne horizontale ($v_{\min}$, $v_{\max}$), localisés à une précision
+sous-maille par la spline. La fonction de courant $\psi$ est obtenue par
+intégration de $u$ selon $y$ depuis la paroi inférieure
+($\psi = \int_0^y u \dd y$), et son minimum (tourbillon primaire) est
+localisé par interpolation bicubique.
+
+\subsection{Atteinte de l'état stationnaire}
+\label{sec:stationnaire}
+
+Le solveur maison s'arrête sur un critère de résidu
+($\|\partial_t\vect{u}\|_\infty < 10^{-6}$). Pour OpenFOAM, la durée
+simulée a été calibrée sur un essai à $\Re=1000$, $64^2$, en mesurant
+l'évolution du profil $u(0{,}5,y)$ entre écritures successives : l'écart à
+l'état final décroît d'un facteur $\approx 2$ toutes les 10 unités de temps,
+soit un temps caractéristique de relaxation $\tau \approx 14$. À $t = 100$,
+l'écart résiduel est de l'ordre de $3\times10^{-5}$, un ordre de grandeur
+sous les écarts entre maillages. Les durées $t = 30$ et $50$ retenues pour
+$\Re = 100$ et $400$ sont plus que suffisantes, le transitoire y étant
+plus court.
+
+\subsection{Ordre observé, extrapolation de Richardson et GCI}
+
+Soit $f_h$ une grandeur calculée avec un pas $h$, et un rapport de
+raffinement constant $r = 2$. Si $f_h = f + C h^p + o(h^p)$ (régime
+asymptotique), trois maillages $4h$, $2h$, $h$ fournissent l'ordre
+observé~\cite{roache1998}
+\begin{equation}
+\label{eq:pobs}
+p_{\text{obs}} = \frac{\ln\big|(f_{2h}-f_{4h})/(f_h-f_{2h})\big|}{\ln 2},
+\end{equation}
+la valeur extrapolée de Richardson
+\begin{equation}
+f_{\text{ext}} = f_h + \frac{f_h - f_{2h}}{2^{p}-1},
+\end{equation}
+et l'indice de convergence de maillage (GCI) de Roache, qui fournit une
+bande d'incertitude sur $f_h$ avec un facteur de sécurité $F_s = 1{,}25$ :
+\begin{equation}
+\mathrm{GCI}_h = F_s\,\frac{|(f_h - f_{2h})/f_h|}{2^{p}-1}.
+\end{equation}
+Pour des profils entiers, on utilise les différences successives
+$d_h = \|\phi_h - \phi_{h/2}\|_{\text{RMS}}$ sur la grille commune de
+97 points (vitesses $u$ et $v$ concaténées) : si $\phi_h = \phi + Ch^p$, alors
+$d_h \propto h^p$ et $p \approx \log_2(d_h/d_{h/2})$. Cette mesure ne
+requiert pas de solution exacte et ne fait intervenir que des quantités
+calculées --- c'est un outil de \emph{vérification}, distinct de la
+comparaison à Ghia qui relève de la \emph{validation}.
+
+\subsection{Automatisation et reproductibilité}
+
+L'ensemble de la chaîne est scripté (figure~\ref{fig:pipeline}) :
+\begin{itemize}
+\item \texttt{openfoam/Allrun Re N P [tfin] [pas]} : copie le gabarit de cas,
+renseigne $\nu$, $N$, $\Delta t$, $P$, exécute \texttt{blockMesh},
+\texttt{decomposePar}, \texttt{icoFoam} (en parallèle via \texttt{mpirun})
+et \texttt{reconstructPar}, puis écrit un fichier \texttt{run.json}
+(temps mur, nombre de pas) ;
+\item \texttt{scripts/run\_campaign.sh} : enchaîne la campagne de validation
+($3\times4$ cas par code) et la campagne de performances ;
+\item \texttt{scripts/postprocess.py}, \texttt{scaling.py} : lecture
+homogène des deux codes, calcul des écarts, ordres, extrapolations, figures ;
+\item \texttt{scripts/make\_tables.py} : génère les tableaux \LaTeX{} et les
+macros numériques de ce rapport --- \emph{aucun chiffre du rapport n'est
+saisi à la main} ;
+\item \texttt{scripts/paraview\_render.py} : rendus ParaView en mode
+\texttt{pvbatch} (sans interface graphique), à partir des fichiers VTK du
+solveur maison et du lecteur OpenFOAM natif.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\small
+\setlength{\fboxsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\fbox{\texttt{make}} $\rightarrow$
+\fbox{\begin{tabular}{c}\texttt{run\_campaign.sh}\\ \footnotesize cavity (MPI) / Allrun (icoFoam)\end{tabular}}
+$\rightarrow$
+\fbox{\begin{tabular}{c}\texttt{results/}\\ \footnotesize profils, VTK, \texttt{run.json}\end{tabular}}
+$\rightarrow$
+\fbox{\begin{tabular}{c}\texttt{postprocess.py}\\ \texttt{scaling.py}\end{tabular}}
+$\rightarrow$
+\fbox{\begin{tabular}{c}\texttt{make\_tables.py}\\ \footnotesize figures, tableaux\end{tabular}}
+$\rightarrow$
+\fbox{\texttt{pdflatex}}}
+\caption{Chaîne de production des résultats, entièrement automatisée.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Environnement d'exécution}
+
+Les calculs ont été réalisés sur un ordinateur portable (Lenovo LOQ) sous
+Ubuntu 24.04, équipé d'un processeur Intel hybride à \ncores{} processeurs
+logiques (quatre cœurs performants avec hyper-threading et quatre cœurs
+efficaces). Chaîne logicielle : GCC~13 (\texttt{-O3 -march=native
+-fopenmp}), OpenMPI~4.1.6, FFTW~3.3, OpenFOAM v1912 (paquet Ubuntu) et
+ParaView~5.11. Les calculs de validation utilisent $4$ processus MPI.
+L'effet de l'architecture hybride sur les mesures de performances est
+discuté en section~\ref{sec:perf}.
+
+% ======================================================================
+\input{resultats.tex}
+
+\end{document}

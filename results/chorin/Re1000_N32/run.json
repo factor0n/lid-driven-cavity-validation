@@ -1,0 +1,1 @@
+{"code": "chorin", "N": 32, "Re": 1000, "dt": 1.6000000000e-03, "t_final": 120.592000, "steps": 75370, "residual": 9.999160e-07, "wall_s": 1.243493, "mpi": 4, "omp": 1, "poisson": "dct", "cg_iters_total": 0, "t_poisson_s": 0.492863, "t_alltoall_s": 0.279097}

@@ -1,0 +1,91 @@
+nohup: ignoring input
+[02:20:28] 1/5 scaling campaign
+[02:20:28] scaling chorin N=256 P=1 rep=1
+[02:20:31] scaling icoFoam N=256 P=1 rep=1
+[02:20:55] scaling chorin N=256 P=1 rep=2
+[02:20:59] scaling icoFoam N=256 P=1 rep=2
+[02:21:22] scaling chorin N=256 P=1 rep=3
+[02:21:26] scaling icoFoam N=256 P=1 rep=3
+[02:21:49] scaling chorin N=256 P=1 rep=4
+[02:21:53] scaling icoFoam N=256 P=1 rep=4
+[02:22:16] scaling chorin N=256 P=1 rep=5
+[02:22:20] scaling icoFoam N=256 P=1 rep=5
+[02:22:43] scaling chorin N=256 P=2 rep=1
+[02:22:45] scaling icoFoam N=256 P=2 rep=1
+[02:22:59] scaling chorin N=256 P=2 rep=2
+[02:23:01] scaling icoFoam N=256 P=2 rep=2
+[02:23:16] scaling chorin N=256 P=2 rep=3
+[02:23:18] scaling icoFoam N=256 P=2 rep=3
+[02:23:32] scaling chorin N=256 P=2 rep=4
+[02:23:34] scaling icoFoam N=256 P=2 rep=4
+[02:23:49] scaling chorin N=256 P=2 rep=5
+[02:23:51] scaling icoFoam N=256 P=2 rep=5
+[02:24:05] scaling chorin N=256 P=4 rep=1
+[02:24:07] scaling icoFoam N=256 P=4 rep=1
+[02:24:15] scaling chorin N=256 P=4 rep=2
+[02:24:17] scaling icoFoam N=256 P=4 rep=2
+[02:24:25] scaling chorin N=256 P=4 rep=3
+[02:24:27] scaling icoFoam N=256 P=4 rep=3
+[02:24:36] scaling chorin N=256 P=4 rep=4
+[02:24:37] scaling icoFoam N=256 P=4 rep=4
+[02:24:46] scaling chorin N=256 P=4 rep=5
+[02:24:47] scaling icoFoam N=256 P=4 rep=5
+[02:24:56] scaling chorin N=256 P=8 rep=1
+[02:24:58] scaling icoFoam N=256 P=8 rep=1
+[02:25:08] scaling chorin N=256 P=8 rep=2
+[02:25:10] scaling icoFoam N=256 P=8 rep=2
+[02:25:20] scaling chorin N=256 P=8 rep=3
+[02:25:22] scaling icoFoam N=256 P=8 rep=3
+[02:25:33] scaling chorin N=256 P=8 rep=4
+[02:25:34] scaling icoFoam N=256 P=8 rep=4
+[02:25:45] scaling chorin N=256 P=8 rep=5
+[02:25:47] scaling icoFoam N=256 P=8 rep=5
+[02:25:57] scaling chorin N=512 P=1 rep=1
+[02:26:02] scaling icoFoam N=512 P=1 rep=1
+[02:26:39] scaling chorin N=512 P=1 rep=2
+[02:26:44] scaling icoFoam N=512 P=1 rep=2
+[02:27:22] scaling chorin N=512 P=1 rep=3
+[02:27:26] scaling icoFoam N=512 P=1 rep=3
+[02:28:04] scaling chorin N=512 P=1 rep=4
+[02:28:09] scaling icoFoam N=512 P=1 rep=4
+[02:28:46] scaling chorin N=512 P=1 rep=5
+[02:28:51] scaling icoFoam N=512 P=1 rep=5
+[02:29:29] scaling chorin N=512 P=2 rep=1
+[02:29:32] scaling icoFoam N=512 P=2 rep=1
+[02:29:57] scaling chorin N=512 P=2 rep=2
+[02:30:00] scaling icoFoam N=512 P=2 rep=2
+[02:30:26] scaling chorin N=512 P=2 rep=3
+[02:30:29] scaling icoFoam N=512 P=2 rep=3
+[02:30:55] scaling chorin N=512 P=2 rep=4
+[02:30:57] scaling icoFoam N=512 P=2 rep=4
+[02:31:23] scaling chorin N=512 P=2 rep=5
+[02:31:26] scaling icoFoam N=512 P=2 rep=5
+[02:31:52] scaling chorin N=512 P=4 rep=1
+[02:31:54] scaling icoFoam N=512 P=4 rep=1
+[02:32:11] scaling chorin N=512 P=4 rep=2
+[02:32:13] scaling icoFoam N=512 P=4 rep=2
+[02:32:30] scaling chorin N=512 P=4 rep=3
+[02:32:32] scaling icoFoam N=512 P=4 rep=3
+[02:32:49] scaling chorin N=512 P=4 rep=4
+[02:32:51] scaling icoFoam N=512 P=4 rep=4
+[02:33:09] scaling chorin N=512 P=4 rep=5
+[02:33:10] scaling icoFoam N=512 P=4 rep=5
+[02:33:28] scaling chorin N=512 P=8 rep=1
+[02:33:30] scaling icoFoam N=512 P=8 rep=1
+[02:33:48] scaling chorin N=512 P=8 rep=2
+[02:33:50] scaling icoFoam N=512 P=8 rep=2
+[02:34:07] scaling chorin N=512 P=8 rep=3
+[02:34:10] scaling icoFoam N=512 P=8 rep=3
+[02:34:27] scaling chorin N=512 P=8 rep=4
+[02:34:29] scaling icoFoam N=512 P=8 rep=4
+[02:34:47] scaling chorin N=512 P=8 rep=5
+[02:34:49] scaling icoFoam N=512 P=8 rep=5
+[02:37:06] campaign 'scaling' finished
+[02:37:06] 2/5 post-processing
+post-processing done
+scaling analysis done
+tables written to /home/izanami/code/cavity-validation/report/generated
+[02:37:12] 3/5 ParaView renders
+paraview rendering done
+[02:37:30] 4/5 LaTeX report
+[02:37:32] 5/5 ALL DONE -> report/rapport.pdf
